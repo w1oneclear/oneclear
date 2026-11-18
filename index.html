@@ -40,6 +40,14 @@
   .card h2{margin:0;font-size:26px;color:var(--ink)}
   .card p{margin:0;font-size:15px;line-height:1.6;color:var(--muted)}
   #gbtn{min-height:44px;display:flex;justify-content:center}
+  .or{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  .idform{display:flex;flex-direction:column;gap:12px}
+  .idform label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--ink)}
+  .idform input{min-height:46px;padding:0 14px;border:1px solid #C4CDD3;border-radius:10px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+  .idform input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+  .idform .go{margin-top:4px}
+  .hint{font-size:13px;color:var(--muted);line-height:1.6}
   .status{font-size:14px;line-height:1.6;border-radius:8px;padding:12px 14px;background:var(--bg);color:var(--body)}
   .status.error{background:#FCE4E4;color:#8A1C12}
   .contact{border-top:1px solid #E6ECEF;padding-top:20px;display:flex;flex-direction:column;gap:6px;font-size:14px}
@@ -56,7 +64,7 @@
   main.wrap{width:100%;max-width:1200px;margin:0 auto;padding:56px 32px 72px;display:flex;flex-direction:column;gap:32px}
   main.wrap h1{margin:0;font-size:32px;color:var(--ink)}
   main.wrap .sub{margin:8px 0 0;font-size:16px;color:var(--muted)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px}
   .sys{display:flex;flex-direction:column;gap:20px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;min-height:280px}
   .sys .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .sys .code{font-family:Barlow,sans-serif;font-weight:600;font-size:30px;letter-spacing:.02em;color:var(--teal-text)}
@@ -109,9 +117,16 @@
       <img class="logo" src="assets/w1-oneclear-accent.svg" alt="W1 OneClear">
       <div style="display:flex;flex-direction:column;gap:8px">
         <h2 id="login-title">로그인</h2>
-        <p>관세법인 더블유에 등록된 Google 계정으로 로그인해 주세요.</p>
+        <p>등록된 Google 계정 또는 발급받은 아이디로 로그인해 주세요.</p>
       </div>
       <div id="gbtn" aria-live="polite"></div>
+      <div class="or">또는 아이디로 로그인</div>
+      <form id="idform" class="idform" autocomplete="on">
+        <label>아이디<input id="lid" name="username" autocomplete="username" required></label>
+        <label>비밀번호<input id="lpw" name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="go">로그인</button>
+        <span class="hint">비밀번호 분실·계정 잠금(5회 실패) 시 아래 연락처로 문의해 주세요.</span>
+      </form>
       <div id="login-status" class="status" role="status" hidden></div>
       <div class="contact">
         <strong>계정 등록 · 권한 문의</strong>
@@ -124,7 +139,7 @@
     <span>© 관세법인 더블유 · W1 OneClear · <a href="privacy.html">개인정보처리방침</a></span>
     <details>
       <summary>개인정보 처리 안내</summary>
-      <p>W1 OneClear는 로그인 확인을 위해 Google 계정의 이메일 주소와 이름만 받습니다. 받은 정보는 관세법인 더블유가 부여한 이용 권한을 확인하고 접속 기록을 남기는 데에만 사용하며, 다른 목적으로 쓰거나 외부에 제공하지 않습니다. 문의: aeo@wcustoms.com</p>
+      <p>W1 OneClear는 로그인 확인을 위해 Google 계정의 이메일 주소와 이름, 또는 관세법인 더블유가 발급한 아이디만 받습니다. 비밀번호는 복원할 수 없는 암호값으로만 저장합니다. 받은 정보는 관세법인 더블유가 부여한 이용 권한을 확인하고 접속 기록을 남기는 데에만 사용하며, 다른 목적으로 쓰거나 외부에 제공하지 않습니다. 문의: aeo@wcustoms.com</p>
     </details>
   </footer>
 </section>
@@ -135,6 +150,7 @@
     <img src="assets/w1-oneclear-white.svg" alt="W1 OneClear">
     <div class="who">
       <span id="who-email"></span>
+      <button type="button" class="btn-ghost" data-action="pw" id="btn-pw" hidden>비밀번호 변경</button>
       <button type="button" class="btn-ghost" data-action="logout">로그아웃</button>
     </div>
   </header>
@@ -144,8 +160,39 @@
       <p class="sub"><span id="who-company"></span>이용 권한이 있는 플랫폼을 선택해 주세요.</p>
     </div>
     <div id="sys-grid" class="grid"></div>
+    <section id="admin-box" class="sys" hidden aria-labelledby="admin-title" style="min-height:0">
+      <div>
+        <h2 id="admin-title">아이디 계정 관리 <span class="note" style="font-weight:400">(관리자 전용)</span></h2>
+        <p class="note" style="margin-top:8px;font-size:14px;line-height:1.6">권한 명부 Q열(아이디)에 아이디를 먼저 적은 뒤, 여기서 임시 비밀번호를 발급합니다. 임시 비밀번호는 이 화면에 한 번만 표시되고, 받은 분은 첫 로그인 때 비밀번호를 바꿉니다.</p>
+      </div>
+      <form id="adminform" class="idform" style="flex-direction:row;flex-wrap:wrap;align-items:flex-end">
+        <label style="flex:1 1 220px">아이디<input id="aid" required></label>
+        <button type="submit" class="go" style="flex:0 0 auto;padding:0 22px" data-op="adminIssue">임시 비밀번호 발급·초기화</button>
+        <button type="button" class="go secondary" style="flex:0 0 auto;padding:0 22px" id="btn-unlock">잠금 해제</button>
+      </form>
+      <div id="admin-status" class="status" role="status" hidden></div>
+    </section>
     <p class="note">권한은 관세법인 더블유 담당 컨설턴트가 부여합니다. 문의: 02-542-5444 · aeo@wcustoms.com</p>
   </main>
+</section>
+
+<!-- ④ 비밀번호 변경 -->
+<section id="view-pw" class="center" hidden aria-labelledby="pw-title">
+  <div class="card">
+    <img class="logo" src="assets/w1-oneclear-accent.svg" alt="W1 OneClear">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h2 id="pw-title">비밀번호 변경</h2>
+      <p id="pw-msg">새 비밀번호는 8자 이상, 영문과 숫자를 모두 넣어 주세요.</p>
+    </div>
+    <form id="pwform" class="idform">
+      <label>현재 비밀번호<input id="pw0" type="password" autocomplete="current-password" required></label>
+      <label>새 비밀번호<input id="pw1" type="password" autocomplete="new-password" required></label>
+      <label>새 비밀번호 확인<input id="pw2" type="password" autocomplete="new-password" required></label>
+      <div id="pw-status" class="status" role="status" hidden></div>
+      <button type="submit" class="go">변경하기</button>
+      <button type="button" class="go secondary" id="pw-cancel">취소</button>
+    </form>
+  </div>
 </section>
 
 <!-- ③ 권한 없음 -->
@@ -176,7 +223,7 @@
   };
 
   // ───────── 화면 전환 ─────────
-  const views = ['login', 'systems', 'denied'];
+  const views = ['login', 'systems', 'denied', 'pw'];
   function show(name) {
     views.forEach(v => { document.getElementById('view-' + v).hidden = (v !== name); });
     window.scrollTo(0, 0);
@@ -211,35 +258,104 @@
     });
   }
 
-  async function onCredential(resp) {
-    setStatus('권한을 확인하고 있습니다…');
-    if (CONFIG.API_URL.indexOf('https://script.google.com/') !== 0) {
-      setStatus('서버 주소(API_URL)가 아직 설정되지 않았습니다. 관리자에게 문의해 주세요.', true);
-      return;
-    }
-    try {
-      const res = await fetch(CONFIG.API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ credential: resp.credential })
-      });
-      const data = await res.json();
-      handleResult(data);
-    } catch (err) {
-      setStatus('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.', true);
-    }
+  // ───────── 서버 호출 ─────────
+  const store = {
+    get(k){ try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set(k,v){ try { sessionStorage.setItem(k, v); } catch (e) {} },
+    del(k){ try { sessionStorage.removeItem(k); } catch (e) {} }
+  };
+  let SESSION = null;
+  async function api(body) {
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+    return res.json();
   }
+  async function login(body) {
+    setStatus('권한을 확인하고 있습니다…');
+    try { handleResult(await api(body)); }
+    catch (err) { setStatus('서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.', true); }
+  }
+  function onCredential(resp) { login({ action: 'google', credential: resp.credential }); }
+
+  document.getElementById('idform').addEventListener('submit', e => {
+    e.preventDefault();
+    const pw = document.getElementById('lpw');
+    login({ action: 'login', id: document.getElementById('lid').value.trim(), pw: pw.value });
+    pw.value = '';
+  });
+
+  // ───────── 비밀번호 변경 ─────────
+  let PW_FORCED = false;
+  function openPw(forced) {
+    PW_FORCED = !!forced;
+    document.getElementById('pwform').reset();
+    pwStatus('');
+    document.getElementById('pw-msg').textContent = forced
+      ? '처음 로그인하셨습니다. 임시 비밀번호를 본인만 아는 비밀번호로 바꿔 주세요. (8자 이상, 영문+숫자)'
+      : '새 비밀번호는 8자 이상, 영문과 숫자를 모두 넣어 주세요.';
+    document.getElementById('pw-cancel').hidden = !!forced;
+    show('pw');
+  }
+  function pwStatus(text, isError) {
+    const el = document.getElementById('pw-status');
+    el.hidden = !text; el.textContent = text || ''; el.classList.toggle('error', !!isError);
+  }
+  document.getElementById('pwform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value;
+    if (v('pw1') !== v('pw2')) { pwStatus('새 비밀번호가 서로 다릅니다.', true); return; }
+    pwStatus('변경하고 있습니다…');
+    try {
+      const r = await api({ action: 'changePw', s: SESSION, oldPw: v('pw0'), newPw: v('pw1') });
+      if (!r.ok) { pwStatus(r.message || '변경하지 못했습니다.', true); return; }
+      pwStatus('');
+      handleResult(r);
+    } catch (err) { pwStatus('서버에 연결하지 못했습니다.', true); }
+  });
+  document.getElementById('pw-cancel').addEventListener('click', () => show('systems'));
+
+  // ───────── 관리자: 아이디 발급·초기화 / 잠금 해제 ─────────
+  async function adminOp(action) {
+    const id = document.getElementById('aid').value.trim();
+    const box = document.getElementById('admin-status');
+    if (!id) return;
+    box.hidden = false; box.classList.remove('error'); box.textContent = '처리하고 있습니다…';
+    try {
+      const r = await api({ action, s: SESSION, id });
+      if (!r.ok) { box.classList.add('error'); box.textContent = r.message || '처리하지 못했습니다.'; return; }
+      box.textContent = '';
+      if (action === 'adminIssue') {
+        const b = document.createElement('strong'); b.textContent = r.tempPw;
+        b.style.cssText = 'font-family:Barlow,monospace;font-size:20px;letter-spacing:.06em;color:var(--ink);user-select:all';
+        box.append((r.company ? r.company + ' · ' : '') + (r.name || r.id) + ' (' + r.id + ') 임시 비밀번호: ', b,
+          document.createElement('br'), '받는 분께만 따로 전달해 주세요. 이 창을 닫으면 다시 볼 수 없습니다.');
+      } else {
+        box.textContent = (r.name || r.id) + ' (' + r.id + ') 계정의 잠금을 풀었습니다.';
+      }
+    } catch (err) { box.classList.add('error'); box.textContent = '서버에 연결하지 못했습니다.'; }
+  }
+  document.getElementById('adminform').addEventListener('submit', e => { e.preventDefault(); adminOp('adminIssue'); });
+  document.getElementById('btn-unlock').addEventListener('click', () => adminOp('adminUnlock'));
 
   function handleResult(data) {
     setStatus('');
-    if (data && data.ok) { renderSystems(data); show('systems'); return; }
+    if (data && data.ok) {
+      if (data.session) { SESSION = data.session; store.set('oc_s', SESSION); }
+      if (data.mustChange) { openPw(true); return; }
+      renderSystems(data); show('systems'); return;
+    }
     const reason = data && data.reason;
     if (reason === 'invalid_token') { setStatus('로그인 확인에 실패했습니다. 다시 로그인해 주세요.', true); return; }
+    if (reason === 'bad_login' || reason === 'locked') { setStatus(data.message, true); show('login'); return; }
+    if (reason === 'expired_session') { store.del('oc_s'); SESSION = null; show('login'); return; }
     const msg = document.getElementById('denied-msg');
     msg.textContent = '';
     const em = document.createElement('strong');
     em.style.color = 'var(--ink)';
-    em.textContent = (data && data.email) || '로그인한 계정';
+    em.textContent = (data && (data.email || data.id)) || '로그인한 계정';
     msg.append('로그인한 계정 ', em, reason === 'inactive'
       ? '의 이용 권한이 중지되었거나 기간이 만료되었습니다.'
       : '은 아직 W1 OneClear 이용 권한이 등록되지 않았습니다.');
@@ -250,7 +366,8 @@
   const DESC = {
     WAP: '단계별 진척 현황, 증빙자료 제출, 사후관리 기한 알림',
     WFP: '원산지 판정·증명, 인증수출자 관리, 검증 대응',
-    WCP: '수출입 통관 진행 현황과 서류 관리'
+    WCP: '수출입 통관 진행 현황과 서류 관리',
+    WHR: '인사기록, 휴가·근태, 증명서, 지출결의'
   };
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -259,7 +376,10 @@
     return e;
   }
   function renderSystems(data) {
-    document.getElementById('who-email').textContent = data.email || '';
+    document.getElementById('who-email').textContent = data.loginType === 'id' ? (data.id || '') : (data.email || '');
+    document.getElementById('btn-pw').hidden = data.loginType !== 'id';
+    document.getElementById('admin-box').hidden = data.role !== '관리자';
+    document.getElementById('admin-status').hidden = true;
     document.getElementById('who-name').textContent = data.name || data.email || '';
     document.getElementById('who-company').textContent = data.company ? data.company + ' · ' : '';
     const grid = document.getElementById('sys-grid');
@@ -296,8 +416,11 @@
 
   // ───────── 로그아웃 ─────────
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-action="pw"]')) { openPw(false); return; }
     const t = e.target.closest('[data-action="logout"]');
     if (!t) return;
+    if (SESSION) { api({ action: 'logout', s: SESSION }).catch(() => {}); }
+    SESSION = null; store.del('oc_s');
     if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
     document.getElementById('sys-grid').innerHTML = '';
     setStatus('');
@@ -305,7 +428,11 @@
     if (window.google && google.accounts && google.accounts.id) renderButton();
   });
 
-  window.addEventListener('load', initGoogle);
+  window.addEventListener('load', () => {
+    initGoogle();
+    const s = store.get('oc_s');
+    if (s) { SESSION = s; login({ action: 'session', s: s }); }   // 새로고침 시 입장권 새로 받기
+  });
 </script>
 </body>
 </html>
