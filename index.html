@@ -95,6 +95,14 @@
     .panel{padding:40px 20px}.card{padding:36px 24px}
     footer{padding:20px 28px}.topbar{padding:14px 20px}
   }
+
+  /* 시스템을 원클리어 화면 안에서 열기 (Google 안내 문구 없이) */
+  .frame-wrap{position:fixed;inset:0;z-index:1000;background:#fff;display:flex;flex-direction:column}
+  .frame-bar{flex:0 0 auto;display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;background:var(--navy);color:#fff;font-size:14px}
+  .frame-bar button,.frame-bar a{background:none;border:1px solid #2A4757;border-radius:8px;color:#fff;font:inherit;padding:5px 12px;cursor:pointer;text-decoration:none}
+  .frame-bar button:hover,.frame-bar a:hover{background:#1A3B4D;color:#fff}
+  .frame-bar .t{flex:1 1 auto;font-weight:700;font-family:Barlow,'Noto Sans KR',sans-serif;letter-spacing:.04em}
+  .frame-wrap iframe{flex:1 1 auto;width:100%;border:0;display:block}
 </style>
 </head>
 <body>
@@ -400,6 +408,13 @@
           const a = el('a', 'go', s.links.length > 1 || data.staff ? l.label + ' 들어가기' : s.code + ' 들어가기');
           a.href = l.url;
           a.rel = 'noopener';
+          if (canEmbed(s.code, l.url)) {   // 원클리어 화면 안에서 열기
+            a.addEventListener('click', ev => {
+              if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) return;   // 새 탭 열기는 그대로
+              ev.preventDefault();
+              openFrame(s.code, l.url);
+            });
+          }
           actions.append(a);
         });
       } else if (state === 'wait') {
@@ -413,6 +428,47 @@
       grid.append(card);
     });
   }
+
+  // ───────── 시스템을 원클리어 화면 안에서 열기 ─────────
+  // 목록에 있는 시스템 중 원클리어 입장권(?t=)으로 들어가는 화면만 안에서 엽니다.
+  // (해당 웹앱이 XFrameOptionsMode.ALLOWALL 로 배포돼 있어야 함 / Google 계정 로그인 화면은 새 페이지로 이동)
+  const EMBED = ['WHR', 'WAP', 'WFP'];
+  function canEmbed(code, url) {
+    if (EMBED.indexOf(code) < 0) return false;
+    try { return !!new URL(url, location.href).searchParams.get('t'); } catch (e) { return false; }
+  }
+  function openFrame(code, url) {
+    closeFrame(true);
+    const w = document.createElement('div');
+    w.className = 'frame-wrap'; w.id = 'sys-frame';
+    const bar = document.createElement('div'); bar.className = 'frame-bar';
+    const back = document.createElement('button'); back.type = 'button'; back.textContent = '← W1 OneClear';
+    back.addEventListener('click', () => closeFrame());
+    const t = document.createElement('span'); t.className = 't'; t.textContent = code;
+    bar.append(back, t);
+    const f = document.createElement('iframe');
+    f.src = url; f.title = code;
+    f.allow = 'clipboard-write; fullscreen';
+    w.append(bar, f);
+    document.body.append(w);
+    document.body.style.overflow = 'hidden';
+    try { history.pushState({ ocFrame: 1 }, ''); } catch (e) { }
+  }
+  function closeFrame(silent) {
+    const w = document.getElementById('sys-frame');
+    if (!w) return;
+    w.remove();
+    document.body.style.overflow = '';
+    if (silent) return;
+    if (history.state && history.state.ocFrame) { try { history.back(); } catch (e) { } }
+    if (SESSION) login({ action: 'session', s: SESSION });   // 입장권(1회용) 새로 받기
+  }
+  window.addEventListener('popstate', () => {
+    const w = document.getElementById('sys-frame');
+    if (!w) return;
+    w.remove(); document.body.style.overflow = '';
+    if (SESSION) login({ action: 'session', s: SESSION });
+  });
 
   // ───────── 로그아웃 ─────────
   document.addEventListener('click', e => {
