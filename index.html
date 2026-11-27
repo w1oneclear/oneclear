@@ -430,12 +430,19 @@
   }
 
   // ───────── 시스템을 원클리어 화면 안에서 열기 ─────────
-  // 목록에 있는 시스템 중 원클리어 입장권(?t=)으로 들어가는 화면만 안에서 엽니다.
-  // (해당 웹앱이 XFrameOptionsMode.ALLOWALL 로 배포돼 있어야 함 / Google 계정 로그인 화면은 새 페이지로 이동)
-  const EMBED = ['WHR', 'WAP', 'WFP'];
+  // 화면 안에서 열 수 있는 웹앱 주소(배포 ID)만 등록합니다. (해당 웹앱이 XFrameOptionsMode.ALLOWALL 로 배포돼 있어야 함)
+  // 컨설턴트 화면·WCP처럼 Google 계정으로 로그인하는 화면은 등록하지 않음 → 기존처럼 새 페이지로 이동
+  const EMBED = [
+    'AKfycbzcJBDp11Zm402yRHAh90iS81sEIapwy5EbNgpfUdCEazgOI7n_JTTTig67ZiiCvCMn',   // WHR
+    'AKfycbzqhCfM3SxNCt95NuzXljmNJqYTSfyNpIvh2m48iWyjzKLtAz-gQl6x74pgnT960pViww',  // WAP 고객사 화면
+    'AKfycby9rxXvQmoUo0o_ujKYNfQZSCw4qGGIEPirFzMre1Ieq9vio6ZU6v-byPIfA5gLCfHc'    // WFP 고객사 화면
+  ];
   function canEmbed(code, url) {
-    if (EMBED.indexOf(code) < 0) return false;
-    try { return !!new URL(url, location.href).searchParams.get('t'); } catch (e) { return false; }
+    try {
+      const u = new URL(url, location.href);
+      const id = (u.pathname.match(/\/macros\/s\/([^/]+)\//) || [])[1];
+      return u.hostname === 'script.google.com' && EMBED.indexOf(id) >= 0 && !!u.searchParams.get('t');
+    } catch (e) { return false; }
   }
   function openFrame(code, url) {
     closeFrame(true);
