@@ -7,6 +7,13 @@
 <title>W1 OneClear | 관세법인 더블유</title>
 <meta name="description" content="관세법인 더블유가 고객사를 위해 설계한 맞춤 플랫폼, W1 OneClear">
 <link rel="icon" type="image/svg+xml" href="assets/w1-symbol.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0F2A3A">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="W1 OneClear">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -497,5 +504,6 @@
     if (s) { SESSION = s; login({ action: 'session', s: s }); }   // 새로고침 시 입장권 새로 받기
   });
 </script>
+<script>if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });</script>
 </body>
 </html>

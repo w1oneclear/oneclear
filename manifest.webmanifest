@@ -1,0 +1,16 @@
+{
+  "name": "W1 OneClear · 관세법인 더블유",
+  "short_name": "W1 OneClear",
+  "description": "관세법인 더블유 통합 로그인 — WHR 인사관리시스템 등",
+  "lang": "ko",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F2A3A",
+  "theme_color": "#0F2A3A",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
