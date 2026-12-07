@@ -110,6 +110,15 @@
   .frame-bar button:hover,.frame-bar a:hover{background:#1A3B4D;color:#fff}
   .frame-bar .t{flex:1 1 auto;font-weight:700;font-family:Barlow,'Noto Sans KR',sans-serif;letter-spacing:.04em}
   .frame-wrap iframe{flex:1 1 auto;width:100%;border:0;display:block}
+  /* 시스템을 여는 동안 보여 주는 로딩 표시 */
+  .frame-body{position:relative;flex:1 1 auto;display:flex}
+  .frame-load{position:absolute;inset:0;z-index:2;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .3s}
+  .frame-load.out{opacity:0;pointer-events:none}
+  .frame-load .spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--teal);animation:oc-spin .8s linear infinite}
+  .frame-load strong{font-size:17px;color:var(--ink)}
+  .frame-load small{font-size:14px;color:var(--muted)}
+  @keyframes oc-spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.frame-load .spin{animation-duration:2.4s}}
 </style>
 </head>
 <body>
@@ -461,9 +470,24 @@
     const t = document.createElement('span'); t.className = 't'; t.textContent = code;
     bar.append(back, t);
     const f = document.createElement('iframe');
-    f.src = url; f.title = code;
+    f.title = code;
     f.allow = 'clipboard-write; fullscreen';
-    w.append(bar, f);
+    // 로딩 표시: 시스템 화면이 준비됐다는 신호(oc-ready)를 보내면 바로 닫고,
+    // 신호를 보내지 않는 화면은 iframe 로드 2.5초 뒤(최대 15초)에 닫음
+    const load = document.createElement('div'); load.className = 'frame-load';
+    load.setAttribute('role', 'status');
+    load.innerHTML = '<div class="spin" aria-hidden="true"></div><strong></strong><small>처음 열 때는 몇 초 걸릴 수 있습니다</small>';
+    load.querySelector('strong').textContent = code + ' 여는 중…';
+    let done = false;
+    const hide = () => { if (done) return; done = true; load.classList.add('out'); setTimeout(() => load.remove(), 350); window.removeEventListener('message', onMsg); };
+    const onMsg = ev => { if (ev.data && ev.data.type === 'oc-ready') hide(); };   // 화면을 가리는 표시만 닫으므로 보낸 곳은 따지지 않음
+    window.addEventListener('message', onMsg);
+    f.addEventListener('load', () => setTimeout(hide, 2500));
+    setTimeout(hide, 15000);
+    const body = document.createElement('div'); body.className = 'frame-body';
+    body.append(f, load);
+    f.src = url;
+    w.append(bar, body);
     document.body.append(w);
     document.body.style.overflow = 'hidden';
     try { history.pushState({ ocFrame: 1 }, ''); } catch (e) { }
