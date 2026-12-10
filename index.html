@@ -52,6 +52,8 @@
   .idform{display:flex;flex-direction:column;gap:12px}
   .idform label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500;color:var(--ink)}
   .idform input{min-height:46px;padding:0 14px;border:1px solid #C4CDD3;border-radius:10px;font:inherit;font-size:15px;color:var(--ink);background:#fff}
+  .idform .saveid{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--body);cursor:pointer;margin-top:-4px}
+  .idform .saveid input{min-height:0;width:18px;height:18px;padding:0;margin:0;accent-color:var(--teal)}
   .idform input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
   .idform .go{margin-top:4px}
   .hint{font-size:13px;color:var(--muted);line-height:1.6}
@@ -148,6 +150,7 @@
       <form id="idform" class="idform" autocomplete="on">
         <label>아이디<input id="lid" name="username" autocomplete="username" required></label>
         <label>비밀번호<input id="lpw" name="password" type="password" autocomplete="current-password" required></label>
+        <label class="saveid"><input id="saveid" type="checkbox"> 아이디 저장</label>
         <button type="submit" class="go">로그인</button>
         <span class="hint">비밀번호 분실·계정 잠금(5회 실패) 시 아래 연락처로 문의해 주세요.</span>
       </form>
@@ -307,9 +310,18 @@
   document.getElementById('idform').addEventListener('submit', e => {
     e.preventDefault();
     const pw = document.getElementById('lpw');
-    login({ action: 'login', id: document.getElementById('lid').value.trim(), pw: pw.value });
+    const lid = document.getElementById('lid').value.trim();
+    try {   // 아이디 저장 (이 기기에만, 비밀번호는 저장하지 않음)
+      if (document.getElementById('saveid').checked) localStorage.setItem('oc_saved_id', lid);
+      else localStorage.removeItem('oc_saved_id');
+    } catch (err) {}
+    login({ action: 'login', id: lid, pw: pw.value });
     pw.value = '';
   });
+  (function () {   // 저장된 아이디 불러오기
+    let v = null; try { v = localStorage.getItem('oc_saved_id'); } catch (err) {}
+    if (v) { document.getElementById('lid').value = v; document.getElementById('saveid').checked = true; }
+  })();
 
   // ───────── 비밀번호 변경 ─────────
   let PW_FORCED = false;
