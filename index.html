@@ -100,8 +100,18 @@
   button.go{border:0;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
 
   @media (max-width:640px){
-    .hero{padding:40px 28px}.hero h1{font-size:32px}
-    .panel{padding:40px 20px}.card{padding:36px 24px}
+    /* 모바일: 소개 영역을 한 줄 머리글로 줄여 로그인 칸이 첫 화면에 보이게 */
+    .login{min-height:0}
+    .split{flex-direction:column;flex-wrap:nowrap}
+    .hero{flex:0 0 auto;width:100%;padding:18px 22px 20px;gap:10px}
+    .hero .deco{width:260px;top:-50px;right:-90px}
+    .hero .logo{width:118px}
+    .hero .eyebrow,.hero p.lead,.hero .sign{display:none}
+    .hero .copy{gap:0}
+    .hero h1{font-size:17px;line-height:1.45;font-weight:600;color:#DCE7EC}
+    .panel{flex:0 0 auto;width:100%;padding:16px 14px 28px;align-items:flex-start}
+    .card{padding:26px 20px;gap:20px}
+    .card .logo{display:none}
     footer{padding:20px 28px}.topbar{padding:14px 20px}
   }
 
